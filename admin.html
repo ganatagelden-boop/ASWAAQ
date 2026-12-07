@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التحكم | أسواق المصري</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:40px}.wrap{width:min(1100px,94%);margin:20px auto}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.tabs{display:flex;gap:8px}.tabs button,.mini{font:inherit;font-weight:700;border:1px solid var(--sand);background:#fff;border-radius:999px;padding:6px 16px;cursor:pointer}
+.tabs button.on{background:var(--green);color:#fff}
+.box{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:8px;border-bottom:1px solid var(--sand);text-align:right;vertical-align:middle}
+td input,td select,.add input,.login input{font:inherit;padding:6px 8px;border:1px solid var(--sand);border-radius:8px;width:100%;min-width:60px}
+td input[type=number]{width:80px}.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.login{max-width:340px;margin:12vh auto;display:grid;gap:10px;text-align:center}
+.danger{color:#b3261e}.tag{padding:2px 10px;border-radius:999px;background:var(--green-soft);font-weight:700}
+.pimg{width:36px;height:36px;object-fit:cover;border-radius:8px;vertical-align:middle}
+</style></head>
+<body>
+<div id="app"></div>
+<script>
+let token = localStorage.getItem("adm") || "", tab = "orders", products = [], orders = [];
+const $ = (s) => document.querySelector(s), app = $("#app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function call(path, method = "GET", body) {
+  const r = await fetch("/api/admin/" + path, { method, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: body && JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { token = ""; localStorage.removeItem("adm"); loginView(); throw new Error(d.error || "غير مصرّح"); }
+  if (!r.ok) { alert(d.error || "حصلت مشكلة"); throw new Error(d.error); }
+  return d;
+}
+function loginView(){
+  app.innerHTML = `<div class="box login"><h2>لوحة التحكم</h2><input id="pw" type="password" placeholder="كلمة السر"><button class="btn" id="go">دخول</button></div>`;
+  const go = async () => {
+    const r = await fetch("/api/admin/login", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ password: $("#pw").value }) });
+    const d = await r.json(); if (!r.ok) return alert(d.error);
+    token = d.token; localStorage.setItem("adm", token); load();
+  };
+  $("#go").onclick = go; $("#pw").onkeydown = e => e.key === "Enter" && go();
+}
+async function load(){ [products, orders] = await Promise.all([call("products"), call("orders")]); view(); }
+function view(){
+  const newCount = orders.filter(o => o.status === "جديد").length;
+  app.innerHTML = `<div class="wrap"><div class="bar"><h2>أسواق المصري — لوحة التحكم</h2>
+    <div class="tabs"><button data-t="orders" class="${tab==="orders"?"on":""}">الطلبات (${newCount} جديد)</button>
+    <button data-t="products" class="${tab==="products"?"on":""}">المنتجات</button>
+    <button class="mini" id="out">خروج</button><a class="mini" href="/" target="_blank">الموقع</a></div></div>
+    <div id="body"></div></div>`;
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; view(); });
+  $("#out").onclick = () => { localStorage.removeItem("adm"); token = ""; loginView(); };
+  tab === "orders" ? ordersView() : productsView();
+}
+function ordersView(){
+  const st = ["جديد","قيد التجهيز","تم التوصيل","ملغي"];
+  $("#body").innerHTML = orders.length ? orders.map(o => `<div class="box"><div class="bar"><strong>طلب #${o.id}</strong>
+    <span>${new Date(o.createdAt).toLocaleString("ar-EG")}</span>
+    <select data-st="${o.id}">${st.map(s => `<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></div>
+    <p>👤 ${esc(o.name)} — 📞 <a dir="ltr" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p><p>📍 ${esc(o.address)}</p>${o.note?`<p>📝 ${esc(o.note)}</p>`:""}
+    <ul style="margin:8px 20px">${o.items.map(i => `<li>${esc(i.name)} × ${i.qty} (${esc(i.unit)}) = ${i.qty*i.price} جنيه</li>`).join("")}</ul>
+    <strong>الإجمالي: ${o.total} جنيه</strong></div>`).join("") : `<div class="box">مفيش طلبات لسه.</div>`;
+  document.querySelectorAll("[data-st]").forEach(s => s.onchange = async () => { await call("orders/" + s.dataset.st, "PUT", { status: s.value }); load(); });
+}
+function productsView(){
+  $("#body").innerHTML = `<div class="box"><h3>إضافة منتج</h3><div class="add">
+    <input id="n_name" placeholder="الاسم"><input id="n_cat" placeholder="القسم"><input id="n_unit" placeholder="الوحدة">
+    <input id="n_price" type="number" placeholder="السعر"><input id="n_emoji" placeholder="إيموجي"><input id="n_img" type="file" accept="image/*">
+    <button class="btn" id="addBtn">إضافة</button></div></div>
+    <div class="box"><table><tr><th></th><th>الاسم</th><th>القسم</th><th>الوحدة</th><th>السعر</th><th>ظاهر</th><th>صورة</th><th></th></tr>
+    ${products.map(p => `<tr data-id="${p.id}"><td>${p.image?`<img class="pimg" src="${esc(p.image)}">`:esc(p.emoji)}</td>
+    <td><input data-f="name" value="${esc(p.name)}"></td><td><input data-f="cat" value="${esc(p.cat)}"></td><td><input data-f="unit" value="${esc(p.unit)}"></td>
+    <td><input data-f="price" type="number" value="${p.price}"></td><td><input data-f="active" type="checkbox" ${p.active!==false?"checked":""}></td>
+    <td><input data-up type="file" accept="image/*"></td>
+    <td><button class="mini" data-save>حفظ</button> <button class="mini danger" data-del>حذف</button></td></tr>`).join("")}</table></div>`;
+  const toData = f => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+  const upload = async f => (await call("upload", "POST", { data: await toData(f) })).image;
+  $("#addBtn").onclick = async () => {
+    const f = $("#n_img").files[0];
+    await call("products", "POST", { name: $("#n_name").value, cat: $("#n_cat").value, unit: $("#n_unit").value, price: $("#n_price").value, emoji: $("#n_emoji").value, image: f ? await upload(f) : "" });
+    load();
+  };
+  document.querySelectorAll("tr[data-id]").forEach(tr => {
+    const id = tr.dataset.id;
+    tr.querySelector("[data-save]").onclick = async () => {
+      const b = {}; tr.querySelectorAll("[data-f]").forEach(i => b[i.dataset.f] = i.type === "checkbox" ? i.checked : i.value);
+      const f = tr.querySelector("[data-up]").files[0]; if (f) b.image = await upload(f);
+      await call("products/" + id, "PUT", b); load();
+    };
+    tr.querySelector("[data-del]").onclick = async () => { if (confirm("متأكد من حذف المنتج؟")) { await call("products/" + id, "DELETE"); load(); } };
+  });
+}
+token ? load().catch(loginView) : loginView();
+</script></body></html>

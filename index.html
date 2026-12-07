@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>أسواق المصري | سوبر ماركت</title>
+  <meta name="description" content="أسواق المصري - كل احتياجات بيتك من البهارات والبقالة والمجمدات والمنظفات بأفضل الأسعار.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="logo.jpg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <a href="#top" class="logo"><img class="logo-img" src="logo.jpg" alt=""> أسواق المصري</a>
+    <nav class="links">
+      <a href="#products">المنتجات</a>
+      <a href="#offers">العروض</a>
+      <a href="#contact">تواصل معنا</a>
+    </nav>
+    <button class="cart-btn" id="openCart" aria-label="السلة">
+      السلة <span id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <p class="eyebrow">طازج كل يوم</p>
+        <h1>كل احتياجات بيتك<br>في مكان واحد</h1>
+        <p class="lead">بهارات وبقالة ومجمدات ومنظفات ومنتجات ألبان بأسعار مناسبة وتوصيل لحد باب البيت.</p>
+        <a href="#products" class="btn">تسوّق دلوقتي</a>
+      </div>
+      <img class="hero-logo" src="logo.jpg" alt="شعار أسواق المصري - ملوك الجبن">
+    </div>
+  </section>
+
+  <section class="features container">
+    <div class="feature"><span>🚚</span><h3>توصيل سريع</h3><p>لحد باب البيت</p></div>
+    <div class="feature"><span>🌿</span><h3>منتجات طازجة</h3><p>اختيار يومي</p></div>
+    <div class="feature"><span>💰</span><h3>أسعار مناسبة</h3><p>عروض مستمرة</p></div>
+  </section>
+
+  <section class="container" id="products">
+    <h2 class="title">منتجاتنا</h2>
+    <p class="note">* الأسعار بالجنيه المصري وبتتغير حسب السوق والفرع.</p>
+    <div class="tools">
+      <input id="search" type="search" placeholder="ابحث عن منتج...">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="offers" id="offers">
+    <div class="container offers-inner">
+      <h2>عروض الأسبوع</h2>
+      <p>اشترِ بأكتر من ٣٠٠ جنيه والتوصيل علينا.</p>
+    </div>
+  </section>
+
+  <section class="container contact" id="contact">
+    <h2 class="title">تواصل معنا</h2>
+    <div class="contact-grid">
+      <div><h3>العنوان</h3><p>اكتب عنوان الفرع هنا</p></div>
+      <div><h3>مواعيد العمل</h3><p>يوميًا من ٨ ص حتى ١٢ م</p></div>
+      <div><h3>الهاتف / واتساب</h3><p dir="ltr"><a href="tel:+201006561577">0100 656 1577</a></p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">© <span id="year"></span> أسواق المصري — جميع الحقوق محفوظة</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="سلة المشتريات">
+  <div class="drawer-head">
+    <h3>سلة المشتريات</h3>
+    <button id="closeCart" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="drawer-body" id="cartItems"></div>
+  <div class="drawer-foot">
+    <div class="total"><span>الإجمالي</span><strong id="cartTotal">0 جنيه</strong></div>
+    <div class="form">
+      <input id="cName" placeholder="الاسم" autocomplete="name">
+      <input id="cPhone" type="tel" dir="ltr" placeholder="رقم الموبايل" autocomplete="tel">
+      <input id="cAddress" placeholder="العنوان بالتفصيل" autocomplete="street-address">
+      <input id="cNote" placeholder="ملاحظات (اختياري)">
+    </div>
+    <button class="btn full" id="checkout">تأكيد الطلب</button>
+  </div>
+</aside>
+
+<script src="script.js"></script>
+</body>
+</html>
